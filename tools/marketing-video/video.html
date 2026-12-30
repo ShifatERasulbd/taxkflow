@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<!--
+    Source of the website's tour video (public/videos/task-manager-tour.mp4), rendered by render.mjs.
+    Every motion is a CSS animation whose delay is its start time in the video (seconds); render.mjs pauses them all
+    and seeks to each frame's time through window.__render(t), so the video is exact frame by frame.
+      .a            an element's entrance: --k keyframes (default "up"), --d start time, --dur length
+      .inout        fades in at --in and out at --out (scenes, the corner logo)
+      data-type     typed text: starts at data-start, data-speed characters a second, data-placeholder before
+      data-from/to  shown only from data-from until data-to (seconds)
+    The voice-over (voice/narration.json) is added by render.mjs, which also holds the picture still where a line
+    needs more time, so these times are those of the page, not always of the final video.
+    The names, companies and tasks are made up.
+-->
+<html lang="en" data-duration="38">
+<head>
+<meta charset="utf-8">
+<title>TaxkFlow tour video (source)</title>
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700" rel="stylesheet">
+<style>
+:root {
+    --ink: #0f0a2e; --violet: #7c3aed; --violet-d: #6d28d9; --purple: #6a2bb8;
+    --lav: #f4f3f8; --lav2: #f7f5fd; --line: #ece7fb; --muted: #64748b; --faint: #94a3b8; --green: #10b981;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+    --night: #0a0618;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after { animation-play-state: paused !important; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body { font-family: 'Instrument Sans', system-ui, sans-serif; color: #fff; background: var(--night); -webkit-font-smoothing: antialiased; }
+.ic { width: 1em; height: 1em; flex-shrink: 0; }
+
+/* ---- timing helpers ---- */
+.a { animation-name: var(--k, up); animation-duration: var(--dur, .7s); animation-delay: var(--d, 0s); animation-fill-mode: both; animation-timing-function: var(--ease); }
+.inout { animation-name: fadeIn, fadeOut; animation-duration: .6s, .5s; animation-delay: var(--in), var(--out, 999s); animation-fill-mode: both, forwards; animation-timing-function: ease, ease; }
+@keyframes up { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: none; } }
+@keyframes left { from { opacity: 0; transform: translateX(90px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { opacity: 0; transform: scale(.7); } 65% { opacity: 1; transform: scale(1.05); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes away { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(24px) scale(.97); } }
+@keyframes press { 0%, 100% { transform: scale(1); } 45% { transform: scale(.92); } }
+@keyframes growx { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes growy { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes pointerIn { from { opacity: 0; transform: translate(260px, 190px); } to { opacity: 1; transform: none; } }
+@keyframes shiftup { from { transform: none; } to { transform: translateY(-182px); } }
+@keyframes move1 { 0% { transform: none; } 50% { transform: translate(154px, 56px) rotate(3deg) scale(1.05); } 100% { transform: translate(308px, 182px); } }
+@keyframes move2 { 0% { transform: none; } 50% { transform: translate(154px, -46px) rotate(-3deg) scale(1.05); } 100% { transform: translate(308px, 0); } }
+@keyframes drift1 { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(120px, 60px) scale(1.1); } 100% { transform: translate(0, 0) scale(1); } }
+@keyframes drift2 { 0% { transform: translate(0, 0); } 50% { transform: translate(-140px, -50px); } 100% { transform: translate(0, 0); } }
+@keyframes bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---- stage ---- */
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: radial-gradient(ellipse 90% 70% at 50% -10%, #1e1048 0%, transparent 70%), var(--night); }
+.grid { position: absolute; inset: 0; background-image: linear-gradient(rgb(167 139 250 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(167 139 250 / .07) 1px, transparent 1px); background-size: 60px 60px; -webkit-mask-image: radial-gradient(ellipse at 50% 35%, #000 25%, transparent 72%); }
+.blob { position: absolute; border-radius: 50%; filter: blur(110px); animation-duration: var(--total, 38s); animation-delay: 0s; animation-timing-function: ease-in-out; animation-fill-mode: both; }
+.blob.b1 { width: 820px; height: 820px; left: -260px; top: -320px; background: rgb(124 58 237 / .42); animation-name: drift1; }
+.blob.b2 { width: 760px; height: 760px; right: -240px; bottom: -320px; background: rgb(192 38 211 / .30); animation-name: drift2; }
+.blob.b3 { width: 620px; height: 620px; left: 55%; top: 22%; background: rgb(79 70 229 / .22); animation-name: drift2; }
+.scene { position: absolute; inset: 0; }
+.progress { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, #8b5cf6, #d946ef); box-shadow: 0 0 18px rgb(217 70 239 / .7); transform-origin: left; animation: bar var(--total, 38s) linear 0s both; z-index: 20; }
+
+.tile { display: inline-block; width: 64px; height: 64px; border-radius: 28.125%; box-shadow: 0 14px 30px -10px rgb(124 58 237 / .6); }
+.mark { position: absolute; left: 150px; top: 64px; display: flex; align-items: center; gap: 16px; font-size: 28px; font-weight: 700; z-index: 10; }
+.mark .tile { width: 52px; height: 52px; }
+
+/* ---- copy column ---- */
+.copy { position: absolute; left: 150px; top: 0; bottom: 0; width: 620px; display: flex; flex-direction: column; justify-content: center; }
+.chip { display: inline-flex; align-self: flex-start; align-items: center; gap: 12px; padding: 10px 22px 10px 10px; border-radius: 999px; background: rgb(255 255 255 / .06); border: 1.5px solid rgb(167 139 250 / .35); color: #ddd6fe; font-size: 24px; font-weight: 600; box-shadow: 0 0 30px -8px rgb(139 92 246 / .45); }
+.chip b { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #8b5cf6, #6a2bb8); color: #fff; font-size: 20px; }
+.chip .ic { font-size: 24px; margin-left: 6px; }
+.copy h2 { margin-top: 30px; font-size: 72px; line-height: 1.04; letter-spacing: -.025em; font-weight: 700; color: #fff; }
+.copy .lead { margin-top: 26px; font-size: 31px; line-height: 1.45; color: rgb(221 214 254 / .78); }
+.visual { position: absolute; left: 830px; right: 130px; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; }
+.card { color: var(--ink); background: #fff; border-radius: 30px; box-shadow: 0 60px 120px -40px rgb(0 0 0 / .8), 0 0 0 1px rgb(255 255 255 / .12), 0 0 90px -10px rgb(139 92 246 / .35); }
+.avatar { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: #fff; font-weight: 700; background: linear-gradient(135deg, #8b5cf6, #6a2bb8); }
+.pointer { position: absolute; width: 46px; height: 46px; z-index: 5; filter: drop-shadow(0 6px 8px rgb(15 10 46 / .35)); }
+.pointer svg { width: 46px; height: 46px; }
+.pointer path { fill: var(--ink); stroke: #fff; stroke-width: 1.6; }
+
+/* ---- scene 1: intro ---- */
+.intro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.intro .tile { width: 150px; height: 150px; box-shadow: 0 30px 60px -18px rgb(124 58 237 / .65); }
+.intro .name { margin-top: 30px; font-size: 52px; font-weight: 700; letter-spacing: -.01em; }
+.intro h1 { margin-top: 38px; font-size: 104px; line-height: 1.02; letter-spacing: -.035em; font-weight: 700; }
+.grad { background: linear-gradient(90deg, #c4b5fd, #f0abfc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.intro .tags { margin-top: 44px; font-size: 28px; font-weight: 600; color: #ddd6fe; background: rgb(255 255 255 / .06); border: 1.5px solid rgb(167 139 250 / .35); padding: 12px 30px; border-radius: 999px; }
+
+/* ---- scene 2: register ---- */
+.reg { position: relative; width: 640px; padding: 46px 52px 52px; }
+.reg-head { text-align: center; margin-bottom: 30px; }
+.reg-head h3 { margin-top: 18px; font-size: 40px; font-weight: 700; }
+.reg-head p { margin-top: 6px; font-size: 22px; color: #475569; }
+.field { display: flex; align-items: center; gap: 16px; height: 72px; padding: 0 26px; margin-top: 18px; border: 2px solid #e2e8f0; border-radius: 999px; font-size: 25px; }
+.field .ic { font-size: 26px; color: var(--faint); }
+.val.ph { color: var(--faint); }
+.val.typing::after { content: ''; display: inline-block; width: 3px; height: 1.05em; margin-left: 3px; vertical-align: -.16em; background: var(--violet); }
+.field:has(.typing) { border-color: #c4b5fd; box-shadow: 0 10px 24px -12px rgb(124 58 237 / .45); }
+.btn-wrap { position: relative; margin-top: 30px; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 12px; height: 74px; border-radius: 999px; background: linear-gradient(90deg, #7c3aed, #6d28d9, #55228f); color: #fff; font-size: 26px; font-weight: 600; box-shadow: 0 18px 30px -14px rgb(124 58 237 / .7); }
+.btn .ic { font-size: 26px; }
+.btn-wrap .pointer { left: 78%; top: 36px; }
+.admin-badge { position: absolute; left: 50%; bottom: -34px; margin-left: -250px; width: 500px; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 16px 0; border-radius: 999px; background: #ecfdf5; color: #047857; font-size: 23px; font-weight: 600; box-shadow: 0 16px 30px -14px rgb(4 120 87 / .5); border: 2px solid #a7f3d0; }
+.admin-badge .ic { font-size: 26px; }
+
+/* ---- scene 3: team ---- */
+.team { position: relative; width: 960px; padding: 36px 40px 30px; }
+.team-head { display: flex; align-items: center; gap: 20px; }
+.team-head .ico { width: 64px; height: 64px; border-radius: 18px; background: #f3eefe; color: var(--violet-d); display: flex; align-items: center; justify-content: center; font-size: 30px; }
+.team-head h3 { font-size: 30px; font-weight: 700; }
+.team-head p { font-size: 20px; color: var(--muted); margin-top: 2px; }
+.team-head .add { margin-left: auto; display: flex; align-items: center; gap: 10px; padding: 16px 26px; border-radius: 999px; background: linear-gradient(90deg, #7c3aed, #6d28d9); color: #fff; font-size: 21px; font-weight: 600; }
+.thead, .trow { display: grid; grid-template-columns: 1.6fr 1fr 1fr; align-items: center; padding: 0 22px; }
+.thead { margin-top: 28px; height: 56px; border-radius: 18px 18px 0 0; background: var(--lav2); font-size: 19px; font-weight: 600; color: #475569; }
+.trow { height: 92px; border-bottom: 1px solid #f1f0f7; font-size: 22px; }
+.trow:last-child { border-bottom: 0; }
+.who { display: flex; align-items: center; gap: 16px; font-weight: 600; }
+.who .avatar { width: 50px; height: 50px; font-size: 18px; }
+.badge { display: inline-block; padding: 5px 14px; border-radius: 999px; font-size: 17px; font-weight: 600; background: #f3eefe; color: var(--violet-d); }
+.badge.green { background: #ecfdf5; color: #047857; }
+.toast { position: absolute; right: -50px; top: -64px; width: 470px; display: flex; gap: 18px; align-items: center; padding: 22px 26px; background: #fff; border-radius: 24px; box-shadow: 0 30px 60px -24px rgb(42 16 72 / .45), 0 0 0 1px rgb(16 185 129 / .25); }
+.toast .ico { width: 56px; height: 56px; border-radius: 50%; background: #ecfdf5; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+.toast b { display: block; font-size: 23px; }
+.toast span { display: block; margin-top: 2px; font-size: 19px; color: var(--muted); }
+
+/* ---- scene 4: board ---- */
+.board { position: relative; width: 960px; padding: 28px; }
+.board-head { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.board-head h3 { font-size: 30px; font-weight: 700; }
+.board-head p { font-size: 19px; color: var(--muted); }
+.stack { display: flex; }
+.stack .avatar { width: 46px; height: 46px; font-size: 16px; margin-left: -6px; border: 3px solid #fff; }
+.cols { position: relative; height: 610px; margin-top: 10px; }
+.col { position: absolute; top: 0; width: 288px; height: 610px; border-radius: 22px; background: var(--lav); }
+.col-head { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 18px; font-size: 17px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #64748b; }
+.dot { width: 12px; height: 12px; border-radius: 50%; }
+.count { margin-left: auto; position: relative; width: 34px; height: 28px; }
+.count span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 999px; background: #fff; font-size: 16px; letter-spacing: 0; }
+.tcard { position: absolute; width: 264px; height: 166px; padding: 16px 18px; background: #fff; border-radius: 18px; box-shadow: 0 6px 16px -10px rgb(42 16 72 / .3), 0 0 0 1px #eef0f5; display: flex; flex-direction: column; }
+.tag { align-self: flex-start; padding: 3px 12px; border-radius: 999px; font-size: 15px; font-weight: 600; }
+.tcard .title { position: relative; margin-top: 10px; font-size: 20px; line-height: 1.25; font-weight: 600; height: 50px; }
+.tcard .title span { position: absolute; inset: 0; }
+.tcard .title .done { color: var(--faint); text-decoration: line-through; }
+.track { margin-top: auto; height: 7px; border-radius: 999px; background: #ede9fe; overflow: hidden; }
+.fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #8b5cf6, #6a2bb8); transform-origin: left; }
+.foot { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; font-size: 16px; color: var(--faint); height: 30px; }
+.foot .state { position: relative; flex: 1; height: 30px; }
+.foot .state span { position: absolute; inset: 0; display: flex; align-items: center; gap: 6px; }
+.foot .avatar { width: 30px; height: 30px; font-size: 12px; }
+.tcard.hot { box-shadow: 0 26px 40px -18px rgb(76 29 149 / .55), 0 0 0 3px #a78bfa; }
+.ok { color: var(--green); }
+.mover { position: absolute; left: 12px; top: 52px; z-index: 4; }
+.mover .tcard { position: relative; }
+.mover .pointer { left: 205px; top: 92px; }
+
+/* ---- scene 5: work updates ---- */
+.wu { position: relative; width: 960px; height: 640px; }
+.prompt { position: absolute; left: 0; top: 30px; width: 590px; padding: 40px 44px; }
+.eyebrow { display: flex; align-items: center; gap: 10px; color: var(--violet-d); font-size: 22px; font-weight: 600; }
+.eyebrow .ic { font-size: 26px; }
+.prompt h3 { margin-top: 14px; font-size: 38px; line-height: 1.15; font-weight: 700; }
+.task-pick { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; padding: 10px 18px; border-radius: 999px; background: var(--lav); font-size: 19px; color: #475569; }
+.task-pick .ic { font-size: 20px; color: var(--violet-d); }
+.answer { margin-top: 18px; min-height: 126px; padding: 20px 24px; border: 2px solid #ddd6fe; border-radius: 22px; font-size: 25px; line-height: 1.45; }
+.send-row { display: flex; align-items: center; justify-content: flex-end; gap: 16px; margin-top: 22px; position: relative; }
+.send { display: flex; align-items: center; gap: 10px; padding: 16px 30px; border-radius: 999px; background: linear-gradient(90deg, #7c3aed, #6d28d9); color: #fff; font-size: 23px; font-weight: 600; }
+.sent { display: flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 999px; background: #ecfdf5; color: #047857; font-size: 21px; font-weight: 600; }
+.online { position: absolute; right: 0; top: 190px; width: 340px; padding: 34px 32px 30px; }
+.online .big { margin-top: 10px; font-size: 54px; font-weight: 700; letter-spacing: -.02em; }
+.online .sub { font-size: 19px; color: var(--muted); }
+.bars { display: flex; align-items: flex-end; gap: 14px; height: 150px; margin-top: 22px; }
+.bars div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; height: 100%; justify-content: flex-end; font-size: 15px; color: var(--faint); }
+.bars i { display: block; width: 100%; border-radius: 10px 10px 6px 6px; background: #ddd6fe; transform-origin: bottom; }
+.bars i.today { background: linear-gradient(180deg, #8b5cf6, #6a2bb8); }
+
+/* ---- scene 6: chat ---- */
+.chat { position: relative; width: 860px; height: 700px; overflow: hidden; }
+.chat-head { display: flex; align-items: center; gap: 18px; height: 96px; padding: 0 34px; border-bottom: 1px solid #f1f0f7; }
+.chat-head .avatar { width: 56px; height: 56px; font-size: 26px; }
+.chat-head b { font-size: 25px; }
+.chat-head div span { display: block; font-size: 18px; color: var(--muted); }
+.msgs { position: absolute; left: 0; right: 0; top: 96px; bottom: 100px; background: #fbfaff; }
+.bubble { position: absolute; max-width: 560px; padding: 20px 24px; font-size: 24px; line-height: 1.4; border-radius: 26px; }
+.in { left: 34px; top: 36px; background: #fff; border-top-left-radius: 8px; box-shadow: 0 8px 20px -14px rgb(42 16 72 / .35), 0 0 0 1px #efedf7; }
+.in small, .out small { display: block; font-size: 17px; font-weight: 600; color: var(--violet-d); margin-bottom: 4px; }
+.out { right: 34px; top: 170px; background: linear-gradient(135deg, #7c3aed, #6a2bb8); color: #fff; border-top-right-radius: 8px; box-shadow: 0 16px 30px -16px rgb(76 29 149 / .7); }
+.out small { color: #ede9fe; }
+.wrote { position: absolute; right: 40px; top: 352px; display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 600; color: var(--violet-d); }
+.intel { position: absolute; left: 34px; right: 34px; bottom: 120px; padding: 26px 28px; border-radius: 24px; background: #fff; box-shadow: 0 24px 50px -24px rgb(76 29 149 / .5), 0 0 0 2px #ddd6fe; }
+.intel .eyebrow { font-size: 21px; }
+.intel-row { display: flex; gap: 16px; margin-top: 16px; }
+.topic { flex: 1; display: flex; align-items: center; height: 64px; padding: 0 22px; border: 2px solid #e2e8f0; border-radius: 18px; font-size: 23px; }
+.topic:has(.typing) { border-color: #c4b5fd; }
+.write { display: flex; align-items: center; gap: 10px; padding: 0 26px; border-radius: 18px; background: linear-gradient(90deg, #7c3aed, #6d28d9); color: #fff; font-size: 21px; font-weight: 600; }
+.intel-foot { position: relative; margin-top: 18px; height: 38px; }
+.intel-foot .hint { position: absolute; left: 2px; top: 6px; font-size: 19px; color: var(--faint); }
+.shimmer { display: grid; gap: 10px; }
+.shimmer i { display: block; height: 14px; border-radius: 999px; background: linear-gradient(90deg, #ede9fe, #ddd6fe, #ede9fe); }
+.composer { position: absolute; left: 0; right: 0; bottom: 0; height: 100px; display: flex; align-items: center; gap: 16px; padding: 0 30px; border-top: 1px solid #f1f0f7; background: #fff; }
+.composer .box { flex: 1; height: 60px; display: flex; align-items: center; padding: 0 24px; border-radius: 999px; background: var(--lav); color: var(--faint); font-size: 21px; }
+.composer .round { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+
+/* ---- scene 7: roles ---- */
+.role { position: relative; width: 880px; padding: 40px 44px; }
+.role-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.role-top small { font-size: 18px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.role-top h3 { margin-top: 4px; font-size: 40px; font-weight: 700; }
+.dept { display: flex; align-items: center; gap: 10px; padding: 10px 20px; border-radius: 999px; background: #f3eefe; color: var(--violet-d); font-size: 20px; font-weight: 600; }
+.perms { margin-top: 28px; border-radius: 22px; box-shadow: 0 0 0 1px #eef0f5; }
+.prow { display: flex; align-items: center; justify-content: space-between; padding: 22px 26px; border-bottom: 1px solid #f1f0f7; }
+.prow:last-child { border-bottom: 0; }
+.prow > b { font-size: 24px; }
+.chips { display: flex; gap: 10px; }
+.perm { position: relative; }
+.perm span { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 999px; font-size: 19px; font-weight: 600; white-space: nowrap; }
+.perm .off { background: #f8fafc; color: var(--faint); box-shadow: 0 0 0 1px #eef0f5; }
+.perm .on { position: absolute; inset: 0; background: #ecfdf5; color: #047857; box-shadow: 0 0 0 1px #a7f3d0; }
+.role-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 26px; font-size: 21px; color: var(--muted); }
+
+/* ---- scene 8: outro ---- */
+.outro-bg { position: absolute; inset: 0; background: radial-gradient(circle at 50% 42%, rgb(124 58 237 / .55) 0%, transparent 52%), radial-gradient(circle at 88% 100%, rgb(192 38 211 / .35) 0%, transparent 45%), radial-gradient(circle at 8% 0%, rgb(79 70 229 / .3) 0%, transparent 40%), var(--night); }
+.outro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #fff; }
+.outro .tile { width: 132px; height: 132px; box-shadow: 0 30px 60px -20px rgb(15 10 46 / .6); }
+.outro h2 { margin-top: 34px; font-size: 96px; letter-spacing: -.03em; font-weight: 700; }
+.outro p { margin-top: 18px; font-size: 36px; color: #ede9fe; max-width: 1100px; line-height: 1.35; }
+.outro .cta { margin-top: 50px; display: inline-flex; align-items: center; gap: 14px; padding: 26px 48px; border-radius: 999px; background: #fff; color: var(--violet-d); font-size: 32px; font-weight: 700; box-shadow: 0 24px 50px -20px rgb(15 10 46 / .7); }
+.outro .cta .ic { font-size: 32px; }
+.outro small { margin-top: 34px; font-size: 24px; color: #ddd6fe; letter-spacing: .02em; }
+</style>
+</head>
+<body>
+<div id="stage">
+    <div class="grid"></div>
+    <div class="blob b1" data-clock="video"></div>
+    <div class="blob b2" data-clock="video"></div>
+    <div class="blob b3" data-clock="video"></div>
+
+    <div class="mark inout" style="--in:3.9s; --out:33.6s"><img class="tile" src="../../public/images/brand/taxkflow-mark.svg" alt=""><span>Taxk<span class="grad">Flow</span></span></div>
+
+    <!-- 1. Intro (0 – 3.7s) -->
+    <section class="scene inout" style="--in:0s; --out:3.6s">
+        <div class="intro">
+            <img class="tile a" src="../../public/images/brand/taxkflow-mark.svg" alt="" style="--k:pop; --d:.25s; --dur:.7s">
+            <p class="name a" style="--d:.7s">Taxk<span class="grad">Flow</span></p>
+            <h1>
+                <span class="a" style="display:block; --d:1.15s">Plan the work. Track the day.</span>
+                <span class="a grad" style="display:block; --d:1.6s">Keep everyone in sync.</span>
+            </h1>
+            <p class="tags a" style="--k:pop; --d:2.15s; --dur:.6s">Tasks · Projects · Team chat · Work updates</p>
+        </div>
+    </section>
+
+    <!-- 2. Register your company (3.6 – 9.5s) -->
+    <section class="scene inout" style="--in:3.6s; --out:9s">
+        <div class="copy">
+            <p class="chip a" style="--d:3.9s"><b>1</b>Register your company</p>
+            <h2 class="a" style="--d:4.05s">Set up your company in a minute</h2>
+            <p class="lead a" style="--d:4.2s">Sign up with your company's name, and you're its admin straight away.</p>
+        </div>
+        <div class="visual">
+            <div class="card reg a" style="--k:left; --d:4s; --dur:.8s">
+                <div class="reg-head">
+                    <img class="tile" src="../../public/images/brand/taxkflow-mark.svg" alt="">
+                    <h3>Create Account</h3>
+                    <p>Step 1 of 2 · Your account</p>
+                </div>
+                <div class="field"><i data-icon="user"></i><span class="val" data-type data-start="4.8" data-speed="18" data-placeholder="Full name">Sara Rahman</span></div>
+                <div class="field"><i data-icon="mail"></i><span class="val" data-type data-start="5.55" data-speed="24" data-placeholder="Email">sara@oakridge.co</span></div>
+                <div class="field"><i data-icon="building-2"></i><span class="val" data-type data-start="6.35" data-speed="20" data-placeholder="Company name">Oakridge Studio</span></div>
+                <div class="field"><i data-icon="lock"></i><span class="val" data-type data-start="7.2" data-speed="30" data-placeholder="Password">••••••••••</span></div>
+                <div class="btn-wrap">
+                    <div class="btn a" style="--k:press; --d:8.1s; --dur:.35s">Create Account <i data-icon="arrow-right"></i></div>
+                    <div class="pointer a" style="--k:pointerIn; --d:7.55s; --dur:.5s"><div class="a" style="--k:press; --d:8.1s; --dur:.35s"><svg viewBox="0 0 24 24"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg></div></div>
+                </div>
+                <div class="admin-badge a" style="--k:pop; --d:8.35s; --dur:.5s"><i data-icon="shield-check"></i>You're the admin of Oakridge Studio</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Add your team (8.9 – 14.3s) -->
+    <section class="scene inout" style="--in:8.9s; --out:14.2s">
+        <div class="copy">
+            <p class="chip a" style="--d:9.2s"><b>2</b>Add your team</p>
+            <h2 class="a" style="--d:9.35s">Bring everyone in</h2>
+            <p class="lead a" style="--d:9.5s">Add people on My Team. Each one gets their login details by email, ready to sign in.</p>
+        </div>
+        <div class="visual">
+            <div class="card team a" style="--k:left; --d:9.3s; --dur:.8s">
+                <div class="team-head">
+                    <span class="ico"><i data-icon="building-2"></i></span>
+                    <div><h3>Oakridge Studio</h3><p>1-10 employees · 4 users</p></div>
+                    <span class="add"><i data-icon="user-plus"></i>Add User</span>
+                </div>
+                <div class="thead"><span>Name</span><span>Department</span><span>Roles</span></div>
+                <div class="trow a" style="--k:left; --d:9.75s; --dur:.55s"><span class="who"><span class="avatar">SR</span>Sara Rahman <span class="badge">Owner</span></span><span>Management</span><span><span class="badge">Admin</span></span></div>
+                <div class="trow a" style="--k:left; --d:10.35s; --dur:.55s"><span class="who"><span class="avatar" style="background:linear-gradient(135deg,#0ea5e9,#6d28d9)">OF</span>Omar Faruk</span><span>Sales</span><span><span class="badge">Team Lead</span></span></div>
+                <div class="trow a" style="--k:left; --d:10.75s; --dur:.55s"><span class="who"><span class="avatar" style="background:linear-gradient(135deg,#d946ef,#7c3aed)">NI</span>Nadia Islam</span><span>Accounts</span><span><span class="badge">Member</span></span></div>
+                <div class="trow a" style="--k:left; --d:11.15s; --dur:.55s"><span class="who"><span class="avatar" style="background:linear-gradient(135deg,#10b981,#0d9488)">AK</span>Ayan Khan</span><span>Design</span><span><span class="badge">Member</span></span></div>
+                <div class="toast a" style="--k:pop; --d:11.85s; --dur:.55s">
+                    <span class="ico"><i data-icon="mail"></i></span>
+                    <div><b>Login details emailed</b><span>to Omar, Nadia and Ayan</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Assign and track (14.1 – 20.5s) -->
+    <section class="scene inout" style="--in:14.1s; --out:20.4s">
+        <div class="copy">
+            <p class="chip a" style="--d:14.4s"><b>3</b>Assign and track</p>
+            <h2 class="a" style="--d:14.55s">Watch the work move</h2>
+            <p class="lead a" style="--d:14.7s">Hand out tasks and follow them from Pending to In progress to Completed.</p>
+        </div>
+        <div class="visual">
+            <div class="card board a" style="--k:left; --d:14.5s; --dur:.8s">
+                <div class="board-head">
+                    <div><h3>My Tasks</h3><p>This week</p></div>
+                    <div class="stack"><span class="avatar">SR</span><span class="avatar" style="background:linear-gradient(135deg,#0ea5e9,#6d28d9)">OF</span><span class="avatar" style="background:linear-gradient(135deg,#d946ef,#7c3aed)">NI</span><span class="avatar" style="background:linear-gradient(135deg,#10b981,#0d9488)">AK</span></div>
+                </div>
+                <div class="cols">
+                    <div class="col" style="left:0">
+                        <div class="col-head"><span class="dot" style="background:#fbbf24"></span>Pending<span class="count"><span data-from="0" data-to="16.6">3</span><span data-from="16.6">2</span></span></div>
+                    </div>
+                    <div class="col" style="left:308px">
+                        <div class="col-head"><span class="dot" style="background:#8b5cf6"></span>In progress<span class="count"><span data-from="0" data-to="17.05">1</span><span data-from="17.05" data-to="18.75">2</span><span data-from="18.75">1</span></span></div>
+                    </div>
+                    <div class="col" style="left:616px">
+                        <div class="col-head"><span class="dot" style="background:#10b981"></span>Completed<span class="count"><span data-from="0" data-to="19.15">1</span><span data-from="19.15">2</span></span></div>
+                    </div>
+
+                    <!-- Pending: the two that stay, moving up once the top card leaves -->
+                    <div class="tcard a" style="left:12px; top:234px; --k:shiftup; --d:17.05s; --dur:.45s">
+                        <span class="tag" style="background:#fffbeb; color:#b45309">Purchasing</span>
+                        <p class="title"><span>Review supplier quotes</span></p>
+                        <div class="foot" style="margin-top:auto"><span>Due Wed</span><span class="avatar" style="background:linear-gradient(135deg,#d946ef,#7c3aed)">NI</span></div>
+                    </div>
+                    <div class="tcard a" style="left:12px; top:416px; --k:shiftup; --d:17.12s; --dur:.45s">
+                        <span class="tag" style="background:#f0f9ff; color:#0369a1">Sales</span>
+                        <p class="title"><span>Prepare the monthly report</span></p>
+                        <div class="foot" style="margin-top:auto"><span>Due Mon</span><span class="avatar" style="background:linear-gradient(135deg,#0ea5e9,#6d28d9)">OF</span></div>
+                    </div>
+                    <!-- In progress -->
+                    <div class="tcard" style="left:320px; top:52px">
+                        <span class="tag" style="background:#ecfdf5; color:#047857">HR</span>
+                        <p class="title"><span>Onboard two new hires</span></p>
+                        <div class="track"><div class="fill" style="width:40%"></div></div>
+                        <div class="foot"><span>Due Thu</span><span class="avatar" style="background:linear-gradient(135deg,#10b981,#0d9488)">AK</span></div>
+                    </div>
+                    <!-- Completed -->
+                    <div class="tcard" style="left:628px; top:52px">
+                        <span class="tag" style="background:#f0f9ff; color:#0369a1">Sales</span>
+                        <p class="title"><span class="done">Client presentation</span></p>
+                        <div class="foot" style="margin-top:auto"><span class="ok" style="display:flex; align-items:center; gap:6px"><i data-icon="circle-check"></i>Done</span><span class="avatar">SR</span></div>
+                    </div>
+
+                    <!-- The card that travels across the board -->
+                    <div class="mover a" style="--k:move1; --d:16.2s; --dur:.9s">
+                        <div class="a" style="--k:move2; --d:18.3s; --dur:.9s">
+                            <div class="tcard hot">
+                                <span class="tag" style="background:#fdf4ff; color:#a21caf">Marketing</span>
+                                <p class="title"><span data-from="0" data-to="19.2">Launch the spring campaign</span><span class="done" data-from="19.2">Launch the spring campaign</span></p>
+                                <div class="track"><div class="fill a" style="--k:growx; --d:17.3s; --dur:.9s"></div></div>
+                                <div class="foot">
+                                    <span class="state">
+                                        <span data-from="0" data-to="19.2">Due Fri</span>
+                                        <span class="ok" data-from="19.2"><span class="a" style="--k:pop; --d:19.2s; --dur:.45s; position:static; display:flex"><i data-icon="circle-check"></i></span>Done</span>
+                                    </span>
+                                    <span class="avatar">SR</span>
+                                </div>
+                            </div>
+                            <div class="pointer" data-from="15.9" data-to="19.6"><svg viewBox="0 0 24 24"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Work updates (20.3 – 25.6s) -->
+    <section class="scene inout" style="--in:20.3s; --out:25.5s">
+        <div class="copy">
+            <p class="chip a" style="--d:20.6s"><i data-icon="timer"></i>Work updates</p>
+            <h2 class="a" style="--d:20.75s">Progress, without the chasing</h2>
+            <p class="lead a" style="--d:20.9s">At the interval you set, the app asks each person what they've been working on.</p>
+        </div>
+        <div class="visual">
+            <div class="wu">
+                <div class="card prompt a" style="--k:pop; --d:20.7s; --dur:.6s">
+                    <p class="eyebrow"><i data-icon="timer"></i>Work update due</p>
+                    <h3>What have you been working on?</h3>
+                    <span class="task-pick"><i data-icon="list-checks"></i>Launch the spring campaign</span>
+                    <p class="answer"><span class="val" data-type data-start="21.6" data-speed="28" data-placeholder="Write a short update…">Finished the spring campaign and sent the report to Omar.</span></p>
+                    <div class="send-row">
+                        <span class="sent a" style="--k:pop; --d:24.1s; --dur:.45s"><i data-icon="circle-check"></i>Update sent</span>
+                        <span class="send a" style="--k:press; --d:23.8s; --dur:.35s">Send <i data-icon="send"></i></span>
+                    </div>
+                </div>
+                <div class="card online a" style="--k:left; --d:21.1s; --dur:.7s">
+                    <p class="eyebrow"><i data-icon="users"></i>Online time</p>
+                    <p class="big">6h 40m</p>
+                    <p class="sub">Sara · today</p>
+                    <div class="bars">
+                        <div><i class="a" style="--k:growy; --d:21.5s; --dur:.6s; height:62%"></i>Mon</div>
+                        <div><i class="a" style="--k:growy; --d:21.58s; --dur:.6s; height:80%"></i>Tue</div>
+                        <div><i class="a" style="--k:growy; --d:21.66s; --dur:.6s; height:55%"></i>Wed</div>
+                        <div><i class="a" style="--k:growy; --d:21.74s; --dur:.6s; height:74%"></i>Thu</div>
+                        <div><i class="a today" style="--k:growy; --d:21.82s; --dur:.6s; height:92%"></i>Fri</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Chat with writing help (25.4 – 30.5s) -->
+    <section class="scene inout" style="--in:25.4s; --out:30.4s">
+        <div class="copy">
+            <p class="chip a" style="--d:25.7s"><i data-icon="messages-square"></i>Team chat</p>
+            <h2 class="a" style="--d:25.85s">Chat, with writing help</h2>
+            <p class="lead a" style="--d:26s">Type a topic and get a clear, professional message, written on your own server.</p>
+        </div>
+        <div class="visual">
+            <div class="card chat a" style="--k:left; --d:25.8s; --dur:.8s">
+                <div class="chat-head"><span class="avatar"><i data-icon="users"></i></span><div><b>Sales team</b><span>Group chat · 4 people</span></div></div>
+                <div class="msgs">
+                    <div class="bubble in a" style="--k:pop; --d:26.3s; --dur:.5s"><small>Omar Faruk</small>Is the client report ready?</div>
+                    <div class="bubble out a" style="--k:pop; --d:29s; --dur:.5s"><small>You</small>Hi Omar, the client report will be ready by Friday. I'll share it with you as soon as it's done.</div>
+                    <p class="wrote a" style="--k:fadeIn; --d:29.3s; --dur:.4s"><i data-icon="wand-sparkles"></i>Written with Intelligence</p>
+                </div>
+                <div class="intel a" style="animation-name:up, away; animation-duration:.55s, .35s; animation-delay:26.8s, 28.85s; animation-fill-mode:both, forwards">
+                    <p class="eyebrow"><i data-icon="wand-sparkles"></i>Intelligence</p>
+                    <div class="intel-row">
+                        <div class="topic"><span class="val" data-type data-start="27.1" data-speed="20" data-placeholder="What should the message say?">report ready by Friday</span></div>
+                        <span class="write a" style="--k:press; --d:28.25s; --dur:.35s">Write it <i data-icon="sparkles"></i></span>
+                    </div>
+                    <div class="intel-foot">
+                        <p class="hint" data-from="0" data-to="28.5">Turns a few words into a full message.</p>
+                        <div class="shimmer" data-from="28.5" data-to="28.9"><i style="width:92%"></i><i style="width:76%"></i></div>
+                    </div>
+                </div>
+                <div class="composer">
+                    <span class="box">Write a message…</span>
+                    <span class="round" style="background:#f3eefe; color:#6d28d9"><i data-icon="wand-sparkles"></i></span>
+                    <span class="round" style="background:linear-gradient(135deg,#7c3aed,#6d28d9); color:#fff"><i data-icon="send"></i></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Roles (30.3 – 34.1s) -->
+    <section class="scene inout" style="--in:30.3s; --out:34s">
+        <div class="copy">
+            <p class="chip a" style="--d:30.6s"><i data-icon="shield-check"></i>Roles &amp; access</p>
+            <h2 class="a" style="--d:30.75s">Everyone sees what they should</h2>
+            <p class="lead a" style="--d:30.9s">Decide who can view, create, update or delete, page by page.</p>
+        </div>
+        <div class="visual">
+            <div class="card role a" style="--k:left; --d:30.7s; --dur:.8s">
+                <div class="role-top">
+                    <div><small>Role</small><h3>Team Lead</h3></div>
+                    <span class="dept"><i data-icon="layers"></i>Sales department</span>
+                </div>
+                <div class="perms">
+                    <div class="prow"><b>Projects</b><span class="chips">
+                        <span class="perm"><span class="off"><i data-icon="minus"></i>View</span><span class="on a" style="--k:pop; --d:31.3s; --dur:.4s"><i data-icon="check"></i>View</span></span>
+                        <span class="perm"><span class="off"><i data-icon="minus"></i>Create</span><span class="on a" style="--k:pop; --d:31.48s; --dur:.4s"><i data-icon="check"></i>Create</span></span>
+                        <span class="perm"><span class="off"><i data-icon="minus"></i>Update</span><span class="on a" style="--k:pop; --d:31.66s; --dur:.4s"><i data-icon="check"></i>Update</span></span>
+                        <span class="perm"><span class="off"><i data-icon="minus"></i>Delete</span></span>
+                    </span></div>
+                    <div class="prow"><b>My Tasks</b><span class="chips">
+                        <span class="perm"><span class="off"><i data-icon="minus"></i>View</span><span class="on a" style="--k:pop; --d:31.84s; --dur:.4s"><i data-icon="check"></i>View</span></span>
+                        <span class="perm"><span class="off"><i data-icon="minus"></i>Update status</span><span class="on a" style="--k:pop; --d:32.02s; --dur:.4s"><i data-icon="check"></i>Update status</span></span>
+                    </span></div>
+                    <div class="prow"><b>Chat</b><span class="chips">
+                        <span class="perm"><span class="off"><i data-icon="minus"></i>Use</span><span class="on a" style="--k:pop; --d:32.2s; --dur:.4s"><i data-icon="check"></i>Use</span></span>
+                        <span class="perm"><span class="off"><i data-icon="minus"></i>Start chats</span><span class="on a" style="--k:pop; --d:32.38s; --dur:.4s"><i data-icon="check"></i>Start chats</span></span>
+                        <span class="perm"><span class="off"><i data-icon="minus"></i>Groups</span><span class="on a" style="--k:pop; --d:32.56s; --dur:.4s"><i data-icon="check"></i>Groups</span></span>
+                    </span></div>
+                    <div class="prow"><b>My Team</b><span class="chips">
+                        <span class="perm"><span class="off"><i data-icon="minus"></i>View</span><span class="on a" style="--k:pop; --d:32.74s; --dur:.4s"><i data-icon="check"></i>View</span></span>
+                        <span class="perm"><span class="off"><i data-icon="minus"></i>Add</span></span>
+                        <span class="perm"><span class="off"><i data-icon="minus"></i>Remove</span></span>
+                    </span></div>
+                </div>
+                <div class="role-foot a" style="--k:fadeIn; --d:32.95s; --dur:.5s">
+                    <span class="stack"><span class="avatar" style="margin-left:0">SR</span><span class="avatar" style="background:linear-gradient(135deg,#0ea5e9,#6d28d9)">OF</span><span class="avatar" style="background:linear-gradient(135deg,#10b981,#0d9488)">AK</span></span>
+                    <span>3 people have this role</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. Outro (33.9s – end) -->
+    <section class="scene inout" style="--in:33.9s">
+        <div class="outro-bg"></div>
+        <div class="outro">
+            <img class="tile a" src="../../public/images/brand/taxkflow-mark.svg" alt="" style="--k:pop; --d:34.3s; --dur:.7s">
+            <h2 class="a" style="--d:34.6s">Taxk<span class="grad">Flow</span></h2>
+            <p class="a" style="--d:34.85s">Tasks, projects, team chat and work updates for your whole company, in one place.</p>
+            <span class="cta a" style="--k:pop; --d:35.3s; --dur:.6s">Register your company <i data-icon="arrow-right"></i></span>
+            <small class="a" style="--k:fadeIn; --d:35.8s; --dur:.6s">Free during our soft launch</small>
+        </div>
+    </section>
+
+    <div class="progress" data-clock="video"></div>
+</div>
+
+<script>
+    // Icons: render.mjs passes the Lucide shapes in window.__ICONS (opened by hand, the page simply has none)
+    const ICONS = window.__ICONS || {};
+    for (const el of document.querySelectorAll('[data-icon]')) {
+        const shapes = ICONS[el.dataset.icon];
+        if (!shapes) continue;
+        const inner = shapes.map(([tag, attrs]) => `<${tag} ${Object.entries(attrs).map(([k, v]) => `${k}="${v}"`).join(' ')}/>`).join('');
+        el.outerHTML = `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+    }
+
+    const typed = [...document.querySelectorAll('[data-type]')].map((el) => ({
+        el, text: el.textContent, start: Number(el.dataset.start), speed: Number(el.dataset.speed), placeholder: el.dataset.placeholder || '',
+    }));
+    const switches = [...document.querySelectorAll('[data-from]')];
+
+    // Holds that render.mjs adds so the voice-over fits: [{ at, extra }], at = a second of this page's timeline
+    const TIMING = window.__TIMING || { holds: [], duration: Number(document.documentElement.dataset.duration) };
+    document.documentElement.style.setProperty('--total', `${TIMING.duration}s`);
+
+    // A second of the video → the second of this page's timeline it shows (the picture stands still during a hold)
+    const toPage = (t) => {
+        let shift = 0;
+        for (const { at, extra } of TIMING.holds) {
+            if (t < at + shift) break;
+            if (t < at + shift + extra) return at;
+            shift += extra;
+        }
+        return t - shift;
+    };
+
+    // Puts every element where it is at second t of the video. [data-clock="video"] (the background, the progress
+    // bar) runs on the video's own clock, so it keeps moving through holds.
+    window.__render = (videoTime) => {
+        const t = toPage(videoTime);
+        for (const animation of document.getAnimations()) {
+            animation.pause();
+            animation.currentTime = (animation.effect?.target?.closest('[data-clock="video"]') ? videoTime : t) * 1000;
+        }
+        for (const { el, text, start, speed, placeholder } of typed) {
+            const shown = Math.max(0, Math.min(text.length, Math.floor((t - start) * speed)));
+            el.textContent = shown ? text.slice(0, shown) : placeholder;
+            el.classList.toggle('ph', !shown);
+            el.classList.toggle('typing', t >= start && t < start + text.length / speed + 0.3);
+        }
+        for (const el of switches) {
+            const to = el.dataset.to ? Number(el.dataset.to) : Infinity;
+            el.style.visibility = t >= Number(el.dataset.from) && t < to ? 'visible' : 'hidden';
+        }
+    };
+    window.__render(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+@source '../**/*.jsx';
+
+@theme inline {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) + 4px);
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+}
+
+/* Pages hard-code indigo-* and blue-* classes. Remap both to the purple scale
+   so every existing page changes without editing it. */
+@theme {
+    --color-indigo-50: #f6f0fe;
+    --color-indigo-100: #ecdffc;
+    --color-indigo-200: #dcc3f9;
+    --color-indigo-300: #c79bf4;
+    --color-indigo-400: #b06feb;
+    --color-indigo-500: #9a4fe0;
+    --color-indigo-600: #7e3ad6;
+    --color-indigo-700: #6a2bb8;
+    --color-indigo-800: #55228f;
+    --color-indigo-900: #3f1a6b;
+    --color-indigo-950: #2a1048;
+
+    --color-blue-50: #f6f0fe;
+    --color-blue-100: #ecdffc;
+    --color-blue-200: #dcc3f9;
+    --color-blue-300: #c79bf4;
+    --color-blue-400: #b06feb;
+    --color-blue-500: #9a4fe0;
+    --color-blue-600: #7e3ad6;
+    --color-blue-700: #6a2bb8;
+    --color-blue-800: #55228f;
+    --color-blue-900: #3f1a6b;
+    --color-blue-950: #2a1048;
+}
+
+:root {
+    --radius: 1rem;
+    --background: #f4f3f8;
+    --foreground: #2a1048;
+    --card: #ffffff;
+    --card-foreground: #2a1048;
+    --popover: #ffffff;
+    --popover-foreground: #2a1048;
+    --primary: #7e3ad6;
+    --primary-foreground: #ffffff;
+    --secondary: #ecdffc;
+    --secondary-foreground: #3f1a6b;
+    --muted: #f1eaf9;
+    --muted-foreground: #8b78a8;
+    --accent: #ecdffc;
+    --accent-foreground: #3f1a6b;
+    --destructive: #e5484d;
+    --border: #e6dbf5;
+    --input: #dcc9f3;
+    --ring: #9a4fe0;
+
+    --sidebar: #ffffff;
+    --sidebar-foreground: #4a3a66;
+    --sidebar-primary: #7e3ad6;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #ecdffc;
+    --sidebar-accent-foreground: #3f1a6b;
+    --sidebar-border: #efe7fa;
+    --sidebar-ring: #9a4fe0;
+
+    --chart-1: #3f1a6b;
+    --chart-2: #7e3ad6;
+    --chart-3: #9a4fe0;
+    --chart-4: #b06feb;
+    --chart-5: #dcc3f9;
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+
+    body {
+        @apply bg-background text-foreground font-sans antialiased;
+    }
+}
+
+@layer utilities {
+    .scrollbar-hidden {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .scrollbar-hidden::-webkit-scrollbar {
+        display: none;
+    }
+
+    .blinking-text {
+        animation: textBlink 1s step-end infinite;
+    }
+}
+
+@keyframes textBlink {
+    0%, 49% {
+        opacity: 1;
+    }
+    50%, 100% {
+        opacity: 0.15;
+    }
+}
+
+/* ===== NAI Water-Pouring Preloader ===== */
+
+/* Wave keyframe that animates clip-path with a sinusoidal top edge */
+@keyframes waterPourWave {
+    0% {
+        clip-path: polygon(
+            0% 100%, 5% 100%, 10% 100%, 15% 100%, 20% 100%,
+            25% 100%, 30% 100%, 35% 100%, 40% 100%, 45% 100%,
+            50% 100%, 55% 100%, 60% 100%, 65% 100%, 70% 100%,
+            75% 100%, 80% 100%, 85% 100%, 90% 100%, 95% 100%,
+            100% 100%, 100% 100%, 0% 100%
+        );
+    }
+    15% {
+        clip-path: polygon(
+            0% 85%, 5% 83%, 10% 80%, 15% 78%, 20% 75%,
+            25% 73%, 30% 70%, 35% 68%, 40% 65%, 45% 63%,
+            50% 60%, 55% 63%, 60% 65%, 65% 68%, 70% 70%,
+            75% 73%, 80% 75%, 85% 78%, 90% 80%, 95% 83%,
+            100% 85%, 100% 100%, 0% 100%
+        );
+    }
+    30% {
+        clip-path: polygon(
+            0% 65%, 5% 63%, 10% 60%, 15% 58%, 20% 55%,
+            25% 53%, 30% 50%, 35% 48%, 40% 45%, 45% 43%,
+            50% 40%, 55% 43%, 60% 45%, 65% 48%, 70% 50%,
+            75% 53%, 80% 55%, 85% 58%, 90% 60%, 95% 63%,
+            100% 65%, 100% 100%, 0% 100%
+        );
+    }
+    50% {
+        clip-path: polygon(
+            0% 40%, 5% 38%, 10% 35%, 15% 33%, 20% 30%,
+            25% 28%, 30% 25%, 35% 23%, 40% 20%, 45% 18%,
+            50% 15%, 55% 18%, 60% 20%, 65% 23%, 70% 25%,
+            75% 28%, 80% 30%, 85% 33%, 90% 35%, 95% 38%,
+            100% 40%, 100% 100%, 0% 100%
+        );
+    }
+    70% {
+        clip-path: polygon(
+            0% 18%, 5% 16%, 10% 13%, 15% 11%, 20% 8%,
+            25% 6%, 30% 3%, 35% 1%, 40% 0%, 45% 0%,
+            50% 0%, 55% 0%, 60% 0%, 65% 1%, 70% 3%,
+            75% 6%, 80% 8%, 85% 11%, 90% 13%, 95% 16%,
+            100% 18%, 100% 100%, 0% 100%
+        );
+    }
+    85% {
+        clip-path: polygon(
+            0% 0%, 5% 0%, 10% 0%, 15% 0%, 20% 0%,
+            25% 0%, 30% 0%, 35% 0%, 40% 0%, 45% 0%,
+            50% 0%, 55% 0%, 60% 0%, 65% 0%, 70% 0%,
+            75% 0%, 80% 0%, 85% 0%, 90% 0%, 95% 0%,
+            100% 0%, 100% 100%, 0% 100%
+        );
+    }
+    90% {
+        clip-path: polygon(
+            0% 100%, 5% 100%, 10% 100%, 15% 100%, 20% 100%,
+            25% 100%, 30% 100%, 35% 100%, 40% 100%, 45% 100%,
+            50% 100%, 55% 100%, 60% 100%, 65% 100%, 70% 100%,
+            75% 100%, 80% 100%, 85% 100%, 90% 100%, 95% 100%,
+            100% 100%, 100% 100%, 0% 100%
+        );
+    }
+    100% {
+        clip-path: polygon(
+            0% 100%, 5% 100%, 10% 100%, 15% 100%, 20% 100%,
+            25% 100%, 30% 100%, 35% 100%, 40% 100%, 45% 100%,
+            50% 100%, 55% 100%, 60% 100%, 65% 100%, 70% 100%,
+            75% 100%, 80% 100%, 85% 100%, 90% 100%, 95% 100%,
+            100% 100%, 100% 100%, 0% 100%
+        );
+    }
+}
+
+/* Wrapper for the two layers of the loading screen's "TaxkFlow" (components/Preloader.jsx) */
+.nai-preloader-wrapper {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+}
+
+/* Outline layer — always visible, transparent fill with a TaxkFlow-violet stroke */
+.nai-preloader-outline {
+    font-size: clamp(3rem, 12vw, 7.5rem);
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    color: transparent;
+    -webkit-text-stroke: 2px #a78bfa;
+    text-stroke: 2px #a78bfa;
+    user-select: none;
+}
+
+/* Fill layer — absolutely positioned on top, animates with wave clip-path */
+.nai-preloader-fill {
+    position: absolute;
+    inset: 0;
+    font-size: clamp(3rem, 12vw, 7.5rem);
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    color: #6d28d9;
+    user-select: none;
+    animation: waterPourWave 3.5s ease-in-out infinite;
+    will-change: clip-path;
+}
+
+/* Pulsing dots for the loading message */
+@keyframes dotPulse {
+    0%, 20% { opacity: 0.3; }
+    50% { opacity: 1; }
+    80%, 100% { opacity: 0.3; }
+}
+
+.nai-preloader-dot {
+    display: inline-block;
+    animation: dotPulse 1.4s ease-in-out infinite both;
+}
+.nai-preloader-dot:nth-child(2) {
+    animation-delay: 0.2s;
+}
+.nai-preloader-dot:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+.dark {
+    --sidebar: hsl(240 5.9% 10%);
+    --sidebar-foreground: hsl(240 4.8% 95.9%);
+    --sidebar-primary: hsl(224.3 76.3% 48%);
+    --sidebar-primary-foreground: hsl(0 0% 100%);
+    --sidebar-accent: hsl(240 3.7% 15.9%);
+    --sidebar-accent-foreground: hsl(240 4.8% 95.9%);
+    --sidebar-border: hsl(240 3.7% 15.9%);
+    --sidebar-ring: hsl(217.2 91.2% 59.8%);
+}

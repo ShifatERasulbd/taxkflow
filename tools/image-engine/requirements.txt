@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+pydantic
+diffusers>=0.27
+transformers
+accelerate
+safetensors
+# CPU build of PyTorch (smaller than the default GPU build). Install this line first, from the PyTorch index:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu

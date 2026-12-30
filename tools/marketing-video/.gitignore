@@ -1,0 +1,5 @@
+node_modules/
+preview/
+voice/.venv/
+voice/models/
+voice/out/

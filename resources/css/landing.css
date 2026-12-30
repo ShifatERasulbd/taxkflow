@@ -1,0 +1,535 @@
+/*
+ * The website's own styles (resources/views/landing.blade.php), next to Tailwind's app.css. Plain CSS, no Tailwind.
+ * Everything that moves stops for people who ask for less motion, and the page reads fine without JavaScript.
+ */
+
+html { scroll-behavior: smooth; }
+
+/* ---- Header: gets a background once the page scrolls (landing.js) ---- */
+.lp-header-bar { transition: background-color .3s ease, box-shadow .3s ease; }
+.lp-header.is-scrolled .lp-header-bar,
+.lp-header.is-open .lp-header-bar {
+    background-color: rgb(255 255 255 / .9);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 1px 0 rgb(124 58 237 / .08), 0 12px 32px -16px rgb(42 16 72 / .25);
+}
+
+/* ---- Blocks that fade in as they scroll into view (landing.js adds .is-visible) ----
+ * --lp-delay holds back only the fade-in, so a card that lifts on hover still lifts at once */
+.lp-reveal {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity .8s cubic-bezier(.2, .8, .2, 1) var(--lp-delay, 0s), transform .8s cubic-bezier(.2, .8, .2, 1) var(--lp-delay, 0s),
+        translate .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+.lp-reveal.is-visible { opacity: 1; transform: none; }
+
+/* ---- Hero ---- */
+@keyframes lp-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes lp-blob { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(26px, -20px) scale(1.06); } }
+.lp-float { animation: lp-float 6s ease-in-out infinite; }
+.lp-float-late { animation: lp-float 7s ease-in-out 1.5s infinite; }
+.lp-blob { animation: lp-blob 16s ease-in-out infinite; }
+.lp-grid {
+    background-image: linear-gradient(rgb(124 58 237 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(124 58 237 / .07) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: radial-gradient(ellipse at top, #000 25%, transparent 70%);
+    mask-image: radial-gradient(ellipse at top, #000 25%, transparent 70%);
+}
+
+/* Coming in as the page opens, one part after another (--t: when, in ms). Plain CSS, so it plays without JS too. */
+@keyframes lp-in { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } }
+@keyframes lp-in-word { from { opacity: 0; transform: translateY(.45em) rotate(4deg); filter: blur(10px); } }
+@keyframes lp-in-fade { from { opacity: 0; filter: blur(10px); } }
+.lp-in { animation: lp-in .9s cubic-bezier(.2, .8, .2, 1) calc(var(--t, 0) * 1ms) both; }
+.lp-word { display: inline-block; animation: lp-in-word .9s cubic-bezier(.2, .8, .2, 1) calc(var(--t, 0) * 1ms) both; }
+.lp-hero-accent { background-size: 220% auto; animation: lp-in-fade 1s ease .62s both, lp-shine 5s ease-in-out 1.6s infinite alternate; }
+
+/* The line drawn under "in sync." */
+.lp-squiggle path {
+    fill: none;
+    stroke: url(#lp-squiggle-paint);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    animation: lp-draw 1.1s cubic-bezier(.65, 0, .35, 1) 1.35s both;
+}
+@keyframes lp-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* The AI pill: a light running round its edge (--lp-angle: see How it works) */
+.lp-hero-pill::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: conic-gradient(from var(--lp-angle), #ddd6fe 0deg, #8b5cf6 60deg, #e879f9 110deg, #ddd6fe 170deg 360deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: lp-angle 4s linear infinite;
+}
+
+/* A light that sweeps across the main button now and then */
+.lp-btn-shine { position: relative; overflow: hidden; isolation: isolate; }
+.lp-btn-shine::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / .4) 48%, transparent 66%);
+    transform: translateX(-130%);
+    animation: lp-btn-shine 5s ease-in-out 2.2s infinite;
+}
+@keyframes lp-btn-shine { 0% { transform: translateX(-130%); } 28%, 100% { transform: translateX(130%); } }
+
+/* The loops in the hero picture only run while the hero is on screen (landing.js puts .is-playing on it). As in
+ * Features, an element's resting style is the still picture; the keyframes only add the motion. */
+.lp-hero { --hs: 9s; }
+.lp-hero .lp-ha { animation-play-state: paused; }
+.lp-hero.is-playing .lp-ha { animation-play-state: running; }
+.lp-hero-ring { animation: lp-ring 2s ease-out infinite; }
+.lp-hero-ping { opacity: 0; animation: lp-sv-ping 1.8s cubic-bezier(0, 0, .2, 1) infinite; }
+
+/* With a mouse: the grid lights up round the pointer (--mx, --my), the picture tilts towards it and the cards
+ * around it float at their own depth (--px, --py from -1 to 1; --z: how far a card moves) */
+.lp-hero-spot {
+    background-image: linear-gradient(rgb(124 58 237 / .22) 1px, transparent 1px), linear-gradient(90deg, rgb(124 58 237 / .22) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: radial-gradient(240px circle at var(--mx, 70%) var(--my, 30%), #000, transparent 75%);
+    mask-image: radial-gradient(240px circle at var(--mx, 70%) var(--my, 30%), #000, transparent 75%);
+    opacity: 0;
+    transition: opacity .5s ease;
+}
+.lp-hero.has-pointer .lp-hero-spot { opacity: 1; }
+.lp-hero-tilt { transform: perspective(1600px) rotateY(calc(var(--px, 0) * 7deg)) rotateX(calc(var(--py, 0) * -6deg)); }
+.lp-depth { translate: calc(var(--px, 0) * var(--z, 0) * 1px) calc(var(--py, 0) * var(--z, 0) * 1px); }
+
+/* A turning glow behind the picture, and the team going round it on a ring (20rem out) */
+.lp-hero-halo {
+    background: conic-gradient(from var(--lp-angle), #a78bfa, #f0abfc, #93c5fd, #c4b5fd, #a78bfa);
+    animation: lp-angle 10s linear infinite;
+}
+.lp-orbit { animation: lp-spin 70s linear infinite; }
+.lp-orbit-item { margin: -1.375rem 0 0 -1.375rem; transform: rotate(var(--a)) translateX(20rem) rotate(calc(-1 * var(--a))); }
+.lp-orbit-face { animation: lp-spin 70s linear infinite reverse; } /* stays upright as the ring turns */
+
+/* The board (9 s): Arif's pointer comes in and clicks "Plan the product launch", its bar fills and turns green, a
+ * tick pops up, a note says it is done, and the pointer moves on */
+.lp-hb-bar { transform-origin: left; animation: lp-hb-bar 1.3s cubic-bezier(.65, 0, .35, 1) 1.1s both; }
+@keyframes lp-hb-bar { from { transform: scaleX(0); } }
+.lp-hb-card { outline: 2px solid rgb(139 92 246 / 0); outline-offset: 2px; animation: lp-hb-card var(--hs) ease-in-out infinite; }
+.lp-hb-fill { transform-origin: left; transform: scaleX(.6); animation: lp-hb-fill var(--hs) cubic-bezier(.65, 0, .35, 1) infinite; }
+.lp-hb-done { opacity: 0; animation: lp-hb-done var(--hs) ease infinite; }
+.lp-hb-check { opacity: 0; animation: lp-hb-check var(--hs) cubic-bezier(.34, 1.56, .64, 1) infinite; }
+.lp-hb-toast { opacity: 0; animation: lp-hb-toast var(--hs) cubic-bezier(.2, .8, .2, 1) infinite; }
+.lp-hc { opacity: 0; animation: lp-hc var(--hs) cubic-bezier(.65, 0, .35, 1) infinite; }
+.lp-hc-ripple { opacity: 0; animation: lp-hc-ripple var(--hs) ease-out infinite; }
+@keyframes lp-hc {
+    0% { opacity: 0; transform: translate(150px, 130px); }
+    5% { opacity: 1; }
+    17% { transform: translate(0, 0); }
+    19% { transform: translate(0, 0) scale(.82); }
+    22% { transform: translate(0, 0) scale(1); }
+    44% { opacity: 1; transform: translate(0, 0); }
+    58% { opacity: 1; transform: translate(-60px, 120px); }
+    64%, 100% { opacity: 0; transform: translate(-60px, 120px); }
+}
+@keyframes lp-hc-ripple { 0%, 18% { opacity: 0; transform: scale(.2); } 19% { opacity: .9; transform: scale(.4); } 30%, 100% { opacity: 0; transform: scale(2.6); } }
+@keyframes lp-hb-card {
+    0%, 18% { outline-color: rgb(139 92 246 / 0); translate: 0 0; }
+    21%, 84% { outline-color: rgb(139 92 246 / .85); translate: 0 -3px; }
+    92%, 100% { outline-color: rgb(139 92 246 / 0); translate: 0 0; }
+}
+@keyframes lp-hb-fill { 0%, 21% { transform: scaleX(.6); } 40%, 86% { transform: scaleX(1); } 95%, 100% { transform: scaleX(.6); } }
+@keyframes lp-hb-done { 0%, 38% { opacity: 0; } 43%, 86% { opacity: 1; } 93%, 100% { opacity: 0; } }
+@keyframes lp-hb-check { 0%, 41% { opacity: 0; transform: scale(.3); } 46%, 86% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; transform: scale(.6); } }
+@keyframes lp-hb-toast { 0%, 46% { opacity: 0; transform: translateY(14px) scale(.96); } 51%, 84% { opacity: 1; transform: none; } 91%, 100% { opacity: 0; transform: translateY(6px); } }
+
+/* The work update (8 s): typed, sent, then the box empties for the next one */
+.lp-wu-type { animation: lp-wu-type 8s linear infinite; }
+.lp-wu-caret { left: 100%; opacity: 0; animation: lp-wu-caret 8s linear infinite; }
+.lp-wu-send { animation: lp-wu-send 8s ease-in-out infinite; }
+.lp-wu-sent { opacity: 0; animation: lp-wu-sent 8s ease infinite; }
+@keyframes lp-wu-type {
+    0%, 8% { clip-path: inset(0 100% 0 0); animation-timing-function: steps(29, end); }
+    40%, 58% { clip-path: inset(0); }
+    60%, 100% { clip-path: inset(0 100% 0 0); }
+}
+@keyframes lp-wu-caret {
+    0%, 8% { left: 0; opacity: 1; animation-timing-function: steps(29, end); }
+    40% { left: 100%; opacity: 1; }
+    46%, 100% { left: 100%; opacity: 0; }
+}
+@keyframes lp-wu-send { 0%, 44%, 50%, 100% { transform: none; } 47% { transform: scale(.84); } }
+@keyframes lp-wu-sent { 0%, 49% { opacity: 0; transform: scale(.96); } 52%, 88% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; transform: none; } }
+
+/* The chat (10 s): someone typing, then the message, then the note that Intelligence wrote it */
+.lp-ch-dots { opacity: 0; animation: lp-ch-dots 10s ease infinite; }
+.lp-ch-dot { animation: lp-dots 1.2s ease-in-out infinite; }
+.lp-ch-msg { transform-origin: top left; animation: lp-ch-msg 10s cubic-bezier(.2, .8, .2, 1) infinite; }
+.lp-ch-ai { animation: lp-ch-ai 10s ease infinite; }
+@keyframes lp-ch-dots { 0% { opacity: 0; transform: scale(.8); } 2%, 24% { opacity: 1; transform: none; } 27%, 100% { opacity: 0; transform: scale(.9); } }
+@keyframes lp-ch-msg { 0%, 26% { opacity: 0; transform: translateY(8px) scale(.96); } 31%, 92% { opacity: 1; transform: none; } 97%, 100% { opacity: 0; transform: none; } }
+@keyframes lp-ch-ai { 0%, 38% { opacity: 0; transform: translateX(-6px); } 43%, 90% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; } }
+
+/* The band of features along the bottom: two copies side by side, moved by one copy's width */
+.lp-marquee {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.lp-marquee-track { animation: lp-marquee 45s linear infinite; }
+.lp-marquee:hover .lp-marquee-track { animation-play-state: paused; }
+@keyframes lp-marquee { to { transform: translateX(-50%); } }
+
+/* ---- FAQ ---- */
+.lp-faq summary { list-style: none; }
+.lp-faq summary::-webkit-details-marker { display: none; }
+.lp-faq[open] .lp-chevron { transform: rotate(180deg); }
+
+/* ---- Features ----
+ * Each card has a small moving picture (resources/views/components/landing/feature-visual.blade.php). A picture only
+ * moves while its card is on screen: landing.js puts .is-playing on the card. An element's resting style is its
+ * still picture (shown to people who ask for less motion); the keyframes only add the motion.
+ */
+
+/* A heading word in shifting colours */
+@keyframes lp-shine { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+.lp-shine { background-size: 220% auto; animation: lp-shine 5s ease-in-out infinite alternate; }
+
+/* A glow that follows the pointer over the cards (landing.js sets --x and --y on each card) */
+.lp-feature { --x: 50%; --y: -20%; }
+.lp-feature::before,
+.lp-feature::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .4s ease;
+}
+.lp-feature::before { background: radial-gradient(480px circle at var(--x) var(--y), rgb(139 92 246 / .09), transparent 45%); }
+.lp-feature::after {
+    padding: 1.5px;
+    background: radial-gradient(320px circle at var(--x) var(--y), rgb(139 92 246 / .9), rgb(217 70 239 / .4) 35%, transparent 65%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+}
+.lp-feature:hover::before,
+.lp-features-grid:hover .lp-feature::after { opacity: 1; }
+.lp-feature > * { position: relative; z-index: 1; }
+
+/* Every moving part: its own loop length (--p, set on its picture) and start (--d) */
+.lp-anim {
+    animation-duration: var(--p, 6s);
+    animation-delay: var(--d, 0s);
+    animation-iteration-count: infinite;
+    animation-fill-mode: backwards;
+    animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+    animation-play-state: paused;
+}
+.lp-feature.is-playing .lp-anim { animation-play-state: running; }
+
+/* In, stay, out: shared by the parts that come one after another */
+@keyframes lp-pop { 0% { opacity: 0; transform: scale(.4); } 10%, 82% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; transform: scale(.8); } }
+@keyframes lp-grow-x { 0% { transform: scaleX(0); opacity: 1; } 12%, 82% { transform: scaleX(1); opacity: 1; } 92%, 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes lp-grow-y { 0% { transform: scaleY(0); opacity: 1; } 12%, 82% { transform: scaleY(1); opacity: 1; } 92%, 100% { transform: scaleY(1); opacity: 0; } }
+@keyframes lp-bar { 0% { transform: scaleY(0); } 18%, 80% { transform: scaleY(1); } 94%, 100% { transform: scaleY(0); } }
+@keyframes lp-spin { to { transform: rotate(360deg); } }
+@keyframes lp-ring { 0% { box-shadow: 0 0 0 0 rgb(139 92 246 / .55); } 100% { box-shadow: 0 0 0 9px rgb(139 92 246 / 0); } }
+@keyframes lp-dots { 0%, 60%, 100% { transform: none; opacity: .45; } 30% { transform: translateY(-4px); opacity: 1; } }
+.lp-pop { animation-name: lp-pop; }
+.lp-grow-x { animation-name: lp-grow-x; transform-origin: center; }
+.lp-grow-y { animation-name: lp-grow-y; transform-origin: top; }
+.lp-bar { animation-name: lp-bar; transform-origin: bottom; }
+.lp-spin { animation-name: lp-spin; animation-duration: 5s; animation-timing-function: linear; }
+.lp-ring { animation-name: lp-ring; animation-duration: 1.8s; animation-timing-function: ease-out; }
+.lp-dots { animation-name: lp-dots; animation-duration: 1.2s; animation-timing-function: ease-in-out; }
+
+/* Board: a card goes from Pending to In progress to Completed, its progress filling on the way (9 s) */
+.lp-kb-mover { left: 0; width: calc((100% - 1rem) / 3); transform: translateX(calc(100% + .5rem)); }
+.lp-kb-move { animation-name: lp-kb-move; animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+@keyframes lp-kb-move {
+    0%, 14% { transform: translate(0, 0); opacity: 1; }
+    18% { transform: translate(calc(50% + .25rem), -10px) rotate(3deg) scale(1.04); }
+    22%, 48% { transform: translate(calc(100% + .5rem), 0); }
+    52% { transform: translate(calc(150% + .75rem), -10px) rotate(-3deg) scale(1.04); }
+    56%, 86% { transform: translate(calc(200% + 1rem), 0); opacity: 1; }
+    92% { transform: translate(calc(200% + 1rem), 0); opacity: 0; }
+    93% { transform: translate(0, 0); opacity: 0; }
+    100% { transform: translate(0, 0); opacity: 1; }
+}
+.lp-kb-fill { transform-origin: left; transform: scaleX(.55); }
+.lp-kb-fill.lp-anim { animation-name: lp-kb-fill; animation-timing-function: ease-in-out; }
+@keyframes lp-kb-fill { 0%, 22% { transform: scaleX(.08); } 48%, 90% { transform: scaleX(1); } 93%, 100% { transform: scaleX(.08); } }
+.lp-kb-done { opacity: 0; }
+.lp-kb-done.lp-anim { animation-name: lp-kb-done; }
+@keyframes lp-kb-done { 0%, 56% { opacity: 0; transform: scale(.3); } 61%, 86% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; transform: none; } }
+/* The week's tally under the board: 8 of 14 done, then 9 as the card lands (the still picture shows 9) */
+.lp-kb-was { opacity: 0; }
+.lp-kb-was.lp-anim { animation-name: lp-kb-was; }
+@keyframes lp-kb-was { 0%, 57% { opacity: 1; transform: none; } 61%, 91% { opacity: 0; transform: translateY(-6px); } 94%, 100% { opacity: 1; transform: none; } }
+.lp-kb-now.lp-anim { animation-name: lp-kb-now; }
+@keyframes lp-kb-now { 0%, 57% { opacity: 0; transform: translateY(6px); } 61%, 91% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: translateY(6px); } }
+.lp-kb-week { transform-origin: left; }
+.lp-kb-week.lp-anim { animation-name: lp-kb-week; animation-timing-function: ease-in-out; }
+@keyframes lp-kb-week { 0%, 57% { transform: scaleX(.89); } 63%, 91% { transform: scaleX(1); } 94%, 100% { transform: scaleX(.89); } }
+
+/* Projects: the milestone line fills, lighting each milestone as it passes (8 s) */
+.lp-ms-lit { clip-path: inset(0 34% 0 0); }
+.lp-ms-lit.lp-anim { animation-name: lp-ms-lit; animation-timing-function: ease-in-out; }
+@keyframes lp-ms-lit { 0%, 8% { clip-path: inset(0 100% 0 0); } 70%, 88% { clip-path: inset(0 0 0 0); } 96%, 100% { clip-path: inset(0 100% 0 0); } }
+
+/* Work updates: the answer is typed, then sent (7 s) */
+.lp-type.lp-anim { animation-name: lp-type; animation-timing-function: linear; }
+@keyframes lp-type {
+    0%, 8% { clip-path: inset(0 100% 0 0); animation-timing-function: steps(24, end); }
+    44%, 88% { clip-path: inset(0 0 0 0); }
+    95%, 100% { clip-path: inset(0 100% 0 0); }
+}
+.lp-caret { left: 100%; opacity: 0; }
+.lp-caret.lp-anim { animation-name: lp-caret; animation-timing-function: linear; }
+@keyframes lp-caret {
+    0% { left: 0; opacity: 1; }
+    8% { left: 0; opacity: 1; animation-timing-function: steps(24, end); }
+    44% { left: 100%; opacity: 1; }
+    50%, 100% { left: 100%; opacity: 0; }
+}
+.lp-sent.lp-anim { animation-name: lp-sent; }
+@keyframes lp-sent { 0%, 50% { opacity: 0; transform: scale(.5); } 56%, 88% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: none; } }
+.lp-press.lp-anim { animation-name: lp-press; animation-timing-function: ease-in-out; }
+@keyframes lp-press { 0%, 47%, 53%, 100% { transform: none; } 50% { transform: scale(.88); } }
+
+/* Team chat: a question, the answer, a reaction, then someone typing (8 s) */
+@keyframes lp-chat-1 { 0%, 4% { opacity: 0; transform: translateY(10px) scale(.96); } 9%, 86% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; transform: none; } }
+@keyframes lp-chat-2 { 0%, 18% { opacity: 0; transform: translateY(10px) scale(.96); } 23%, 86% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; transform: none; } }
+@keyframes lp-chat-3 { 0%, 32% { opacity: 0; transform: scale(.3); } 37%, 86% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; transform: none; } }
+@keyframes lp-chat-4 { 0%, 46% { opacity: 0; transform: translateY(10px) scale(.96); } 51%, 86% { opacity: 1; transform: none; } 93%, 100% { opacity: 0; transform: none; } }
+.lp-chat-1 { animation-name: lp-chat-1; }
+.lp-chat-2 { animation-name: lp-chat-2; }
+.lp-chat-3 { animation-name: lp-chat-3; }
+.lp-chat-4 { animation-name: lp-chat-4; }
+
+/* ---- How it works ----
+ * Three steps on a dark band. While the section is on screen, landing.js lights the steps one after another:
+ * .is-live on the section (motion allowed), .is-running while the cycle runs (on screen, nobody pointing at a step),
+ * .is-active on the lit step, .is-done on the steps before it, .is-complete once all three are done. The line to
+ * the next step fills, the lit card glows and its small picture (components/landing/step-visual.blade.php) plays
+ * once. Without .is-live (no JavaScript, or less motion asked for) every step is shown lit and still.
+ */
+@property --lp-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --lp-num { syntax: '<integer>'; inherits: false; initial-value: 0; }
+@keyframes lp-angle { to { --lp-angle: 360deg; } }
+
+.lp-steps-grid {
+    background-image: linear-gradient(rgb(255 255 255 / .045) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .045) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 15%, transparent 70%);
+    mask-image: radial-gradient(ellipse at center, #000 15%, transparent 70%);
+}
+
+/* The step's icon on the line: lit (gradient) by default; in the cycle, dark until its turn */
+.lp-step-node { transition: scale .6s cubic-bezier(.34, 1.56, .64, 1), color .5s ease; }
+.lp-step-node-bg { transition: opacity .5s ease; }
+.lp-steps.is-live .lp-step:not(.is-active):not(.is-done) .lp-step-node { color: rgb(196 181 253); }
+.lp-steps.is-live .lp-step:not(.is-active):not(.is-done) .lp-step-node-bg { opacity: 0; }
+.lp-steps.is-live .lp-step.is-active .lp-step-node { scale: 1.1; }
+
+/* The lit step's icon: a turning glow around it, and rings going out from it */
+.lp-step-halo {
+    opacity: 0;
+    background: conic-gradient(from var(--lp-angle), #8b5cf6, #e879f9, #6366f1, #22d3ee, #8b5cf6);
+    filter: blur(10px);
+    transition: opacity .5s ease;
+    animation: lp-angle 3s linear infinite paused;
+}
+.lp-steps.is-live .lp-step.is-active .lp-step-halo { opacity: .85; animation-play-state: running; }
+.lp-step-node::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 2px solid rgb(192 132 252 / .7);
+    opacity: 0;
+    pointer-events: none;
+}
+.lp-steps.is-live .lp-step.is-active .lp-step-node::after { animation: lp-step-pulse 1.8s cubic-bezier(0, 0, .2, 1) infinite; }
+@keyframes lp-step-pulse { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.75); } }
+
+/* The number on the icon becomes a tick once the step is done */
+.lp-step-badge { transition: background-color .4s ease, color .4s ease; }
+.lp-step-badge-num, .lp-step-badge-check { transition: opacity .3s ease, scale .4s cubic-bezier(.34, 1.56, .64, 1); }
+.lp-step-badge-check { opacity: 0; scale: .4; }
+.lp-steps.is-live .lp-step.is-done .lp-step-badge { background-color: #34d399; color: #fff; }
+.lp-steps.is-live .lp-step.is-done .lp-step-badge-num { opacity: 0; scale: .4; }
+.lp-steps.is-live .lp-step.is-done .lp-step-badge-check { opacity: 1; scale: 1; }
+
+/* The line from a step to the next: down the left on small screens, across from lg (1024px). Dashes that flow
+ * while the cycle runs, a bright fill once the step is done, and a spark that runs along as it fills. */
+.lp-step-link {
+    position: absolute;
+    left: calc(1.375rem - 1px);
+    top: 3.25rem;
+    bottom: -1rem;
+    width: 2px;
+    border-radius: 9999px;
+    background: repeating-linear-gradient(180deg, rgb(255 255 255 / .18) 0 6px, transparent 6px 12px);
+    background-size: 100% 12px;
+    animation: lp-link-flow-y 1s linear infinite paused;
+}
+.lp-steps.is-running .lp-step-link { animation-play-state: running; }
+@keyframes lp-link-flow-y { to { background-position: 0 12px; } }
+@keyframes lp-link-flow-x { to { background-position: 12px 0; } }
+.lp-step-link-fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, #a78bfa, #e879f9);
+    box-shadow: 0 0 12px rgb(192 132 252 / .75);
+    clip-path: inset(-8px);
+    transition: clip-path .9s cubic-bezier(.65, 0, .35, 1);
+}
+.lp-steps.is-live .lp-step:not(.is-done) .lp-step-link-fill { clip-path: inset(-8px -8px calc(100% + 8px) -8px); }
+.lp-step-spark {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 9999px;
+    background: #fff;
+    box-shadow: 0 0 10px 3px rgb(232 121 249 / .9), 0 0 24px 8px rgb(139 92 246 / .6);
+    opacity: 0;
+    pointer-events: none;
+}
+.lp-steps.is-live .lp-step.is-done .lp-step-spark { animation: lp-spark-y .9s cubic-bezier(.65, 0, .35, 1) both; }
+@keyframes lp-spark-y { 0% { top: 0; opacity: 0; } 15%, 85% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+@keyframes lp-spark-x { 0% { left: 0; opacity: 0; } 15%, 85% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+
+@media (min-width: 64rem) {
+    /* From the right of this step's icon (4rem, centred) to the left of the next one's, across the 2rem gap */
+    .lp-step-link {
+        top: calc(2rem - 1px);
+        bottom: auto;
+        left: calc(50% + 2.75rem);
+        width: calc(100% - 3.5rem);
+        height: 2px;
+        background: repeating-linear-gradient(90deg, rgb(255 255 255 / .18) 0 6px, transparent 6px 12px);
+        background-size: 12px 100%;
+        animation-name: lp-link-flow-x;
+    }
+    .lp-step-link-fill { background: linear-gradient(90deg, #a78bfa, #e879f9); }
+    .lp-steps.is-live .lp-step:not(.is-done) .lp-step-link-fill { clip-path: inset(-8px calc(100% + 8px) -8px -8px); }
+    .lp-step-spark { left: 0; top: 50%; margin: -4px 0 0 -4px; }
+    .lp-steps.is-live .lp-step.is-done .lp-step-spark { animation-name: lp-spark-x; }
+}
+
+/* The card: glass on the dark band. When lit it rises, a light runs round its edge and it glows from the top. */
+.lp-step-card {
+    isolation: isolate;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1);
+    transition: translate .6s cubic-bezier(.2, .8, .2, 1), background-color .5s ease, box-shadow .6s ease;
+}
+.lp-step-card::before,
+.lp-step-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .6s ease;
+}
+.lp-step-card::before {
+    padding: 1.5px;
+    background: conic-gradient(from var(--lp-angle), rgb(167 139 250 / .12) 0deg, #a78bfa 60deg, #f0abfc 110deg, #818cf8 160deg, rgb(167 139 250 / .12) 230deg 360deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: lp-angle 4s linear infinite paused;
+}
+.lp-step-card::after { background: radial-gradient(120% 70% at 50% 0%, rgb(139 92 246 / .24), transparent 65%); }
+.lp-step:hover .lp-step-card { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .18); }
+.lp-steps.is-live .lp-step.is-active .lp-step-card {
+    translate: 0 -6px;
+    background-color: rgb(255 255 255 / .07);
+    box-shadow: inset 0 0 0 1px transparent, 0 30px 60px -24px rgb(124 58 237 / .55);
+}
+.lp-steps.is-live .lp-step.is-active .lp-step-card::before { opacity: 1; animation-play-state: running; }
+.lp-steps.is-live .lp-step.is-active .lp-step-card::after { opacity: 1; }
+.lp-steps.is-complete .lp-step-card { box-shadow: inset 0 0 0 1px rgb(167 139 250 / .35), 0 24px 50px -28px rgb(124 58 237 / .6); }
+
+/* The big outlined number in the card's corner, filling with colour when lit */
+.lp-step-numeral {
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(255 255 255 / .12);
+    transition: color .6s ease, -webkit-text-stroke-color .6s ease;
+}
+.lp-steps.is-live .lp-step.is-active .lp-step-numeral { color: rgb(139 92 246 / .16); -webkit-text-stroke-color: rgb(196 181 253 / .5); }
+
+/* How long until the next step lights: a line along the bottom of the lit card (--lp-step-ms from landing.js) */
+.lp-step-timer { opacity: 0; transform: scaleX(0); transform-origin: left; }
+.lp-steps.is-running .lp-step.is-active .lp-step-timer { opacity: 1; animation: lp-step-timer var(--lp-step-ms, 4.5s) linear both; }
+@keyframes lp-step-timer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* After the last step: the button below shines */
+.lp-steps.is-complete .lp-steps-cta { animation: lp-cta-glow 1.4s ease-out 2; }
+@keyframes lp-cta-glow { 0% { box-shadow: 0 0 0 0 rgb(192 132 252 / .7); } 100% { box-shadow: 0 0 0 16px rgb(192 132 252 / 0); } }
+
+/* The small pictures: each part plays once, from --d, when its step lights; at rest it is the finished picture */
+.lp-sv-caret { left: 100%; opacity: 0; }
+.lp-sv-out { opacity: 0; }
+.lp-sv-ping { opacity: 0; }
+.lp-sv-fill { transform-origin: left; }
+.lp-sv-grow { transform-origin: bottom; }
+.lp-sv-count { --lp-num: 75; counter-reset: lp-num var(--lp-num); }
+.lp-sv-count::after { content: counter(lp-num); }
+
+.lp-steps.is-live .lp-step.is-active .lp-sv-rise { animation: lp-sv-rise .5s cubic-bezier(.2, .8, .2, 1) var(--d, 0s) both; }
+.lp-steps.is-live .lp-step.is-active .lp-sv-pop { animation: lp-sv-pop .55s cubic-bezier(.34, 1.56, .64, 1) var(--d, 0s) both; }
+.lp-steps.is-live .lp-step.is-active .lp-sv-out { animation: lp-sv-out .3s ease var(--d, 0s) both; }
+.lp-steps.is-live .lp-step.is-active .lp-sv-press { animation: lp-sv-press .8s ease-in-out var(--d, 0s) var(--n, 1); }
+.lp-steps.is-live .lp-step.is-active .lp-sv-type { animation: lp-sv-type 1.2s steps(15, end) var(--d, 0s) both; }
+.lp-steps.is-live .lp-step.is-active .lp-sv-caret {
+    animation: lp-sv-caret 1.2s steps(15, end) var(--d, 0s) both, lp-sv-blink 1s linear calc(var(--d, 0s) + 1.2s) infinite;
+}
+.lp-steps.is-live .lp-step.is-active .lp-sv-fill { animation: lp-sv-fill 1.4s cubic-bezier(.65, 0, .35, 1) var(--d, 0s) both; }
+.lp-steps.is-live .lp-step.is-active .lp-sv-grow { animation: lp-sv-grow .6s cubic-bezier(.2, .8, .2, 1) var(--d, 0s) both; }
+.lp-steps.is-live .lp-step.is-active .lp-sv-count { animation: lp-sv-count 1.4s cubic-bezier(.65, 0, .35, 1) var(--d, 0s) both; }
+.lp-steps.is-live .lp-step.is-active .lp-sv-ping { animation: lp-sv-ping 1.6s cubic-bezier(0, 0, .2, 1) 1.2s infinite; }
+
+@keyframes lp-sv-rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes lp-sv-pop { from { opacity: 0; transform: scale(.4); } }
+@keyframes lp-sv-out { from { opacity: 1; } to { opacity: 0; transform: scale(.7); } }
+@keyframes lp-sv-press { 0%, 60%, 100% { transform: none; } 30% { transform: scale(.86); } }
+@keyframes lp-sv-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes lp-sv-caret { from { left: 0; opacity: 1; } to { left: 100%; opacity: 1; } }
+@keyframes lp-sv-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes lp-sv-fill { from { transform: scaleX(0); } }
+@keyframes lp-sv-grow { from { transform: scaleY(0); } }
+@keyframes lp-sv-count { from { --lp-num: 0; } }
+@keyframes lp-sv-ping { 0% { opacity: .8; transform: scale(1); } 100% { opacity: 0; transform: scale(2.6); } }
+
+/* ---- Less motion, or no JavaScript: still pictures, everything shown ---- */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .lp-reveal { opacity: 1; transform: none; transition: none; }
+    .lp-float, .lp-float-late, .lp-blob, .lp-shine { animation: none; }
+    .lp-features .lp-anim { animation: none !important; }
+    .lp-steps .lp-step-link { animation: none; }
+    .lp-in, .lp-word, .lp-hero-accent, .lp-squiggle path, .lp-hb-bar, .lp-hero-pill::before, .lp-btn-shine::before,
+    .lp-marquee-track, .lp-hero .lp-ha { animation: none !important; }
+}
+.no-js .lp-reveal { opacity: 1; transform: none; }
+.no-js .lp-hero .lp-ha { animation: none !important; }
+.no-js .lp-features .lp-anim { animation: none !important; }
+/* Without JavaScript the tour's chapter buttons would do nothing */
+.no-js [data-lp-chapters] { display: none; }

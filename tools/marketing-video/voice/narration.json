@@ -1,0 +1,15 @@
+{
+    "about": "The tour video's voice-over, one line per scene. 'at' is when the line starts and 'hold_at' where the picture holds still if the line needs more time, both in seconds of video.html's own timeline (render.mjs adds the holds). 'text' is the caption, and what is spoken unless 'say' spells it out for the voice. Run speak.py after changing a line, then render.mjs.",
+    "voice": "af_heart",
+    "speed": 1.0,
+    "lines": [
+        { "scene": "Intro", "at": 0.35, "hold_at": 3.0, "say": "This is Taxk Flow. Plan the work, track the day, and keep everyone in sync.", "text": "This is TaxkFlow. Plan the work, track the day, and keep everyone in sync." },
+        { "scene": "Register", "at": 3.95, "hold_at": 8.88, "text": "Register your company in a minute, and you're its admin straight away." },
+        { "scene": "Add your team", "at": 9.25, "hold_at": 13.0, "text": "Add your team, and everyone gets their login details by email, ready to sign in." },
+        { "scene": "Assign and track", "at": 14.45, "hold_at": 19.9, "text": "Hand out tasks, and watch the work move from Pending, to In progress, to Completed." },
+        { "scene": "Work updates", "at": 20.65, "hold_at": 24.8, "text": "Work updates ask each person what they've been working on, so you see progress without chasing anyone." },
+        { "scene": "Team chat", "at": 25.75, "hold_at": 29.9, "text": "In team chat, Intelligence turns a few words into a clear, professional message." },
+        { "scene": "Roles", "at": 30.65, "hold_at": 33.6, "text": "And roles decide exactly who sees what, page by page." },
+        { "scene": "Outro", "at": 34.3, "hold_at": 36.4, "say": "Taxk Flow. It's free during our soft launch. Register your company today.", "text": "TaxkFlow. It's free during our soft launch. Register your company today." }
+    ]
+}
